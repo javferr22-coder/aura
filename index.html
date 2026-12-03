@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download JaviersHistoryProject</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center;
+           min-height: 100vh; margin: 0; background: #111; color: #eee; text-align: center; }
+    button { padding: 12px 22px; border: 0; border-radius: 8px; background: #3b4bff;
+             color: #fff; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    p { margin: 10px 0; color: #aaa; max-width: 380px; }
+    #msg { color: #ffb86b; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>JaviersHistoryProject.html</h1>
+    <button id="dl">Download</button>
+    <p id="msg"></p>
+    <p>The file must be in the same folder as this page.</p>
+  </div>
+
+  <script>
+    const FILE = 'JaviersHistoryProject.html';
+    const btn = document.getElementById('dl');
+    const msg = document.getElementById('msg');
+
+    function save(href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = FILE;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      msg.textContent = '';
+      try {
+        // Fetch the file and re-label it as a generic binary so the browser
+        // saves it instead of opening it as a web page.
+        const res = await fetch(FILE, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = new Blob([await res.arrayBuffer()], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        save(url);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } catch (e) {
+        // Fetching local files is blocked when this page is opened from disk (file://).
+        // Fall back to a plain download link.
+        save(FILE);
+        msg.textContent = 'If the file opened instead of downloading, press Ctrl+S (Cmd+S on Mac) on it to save it.';
+      }
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>
